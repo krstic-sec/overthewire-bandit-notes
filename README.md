@@ -168,7 +168,15 @@ While working through the levels, I kept a physical notebook beside my keyboard 
   ssh -i ~/bandit14.key bandit14@bandit.labs.overthewire.org -p 2220
   cat /etc/bandit_pass/bandit14
   ```
+---
 
+### Level 14 ➔ Level 15: Submitting Data to a Local Network Port
+- **Goal:** Send the `bandit14` password to port `30000` on `localhost`.
+- **My Note:** Used `nc` (netcat) and a pipe (`|`) to transmit the password string directly over a local TCP socket.
+- **Command:**
+  ```bash
+  cat /etc/bandit_pass/bandit14 | nc localhost 30000
+  ```
 ---
 
 ### Level 15 ➔ Level 16: SSL/TLS Encrypted Sockets
@@ -231,7 +239,6 @@ While working through the levels, I kept a physical notebook beside my keyboard 
   ./suconnect 4444
   ```
 
----
 ---
 
 ### Level 21 ➔ Level 22: Scheduled `cron` Jobs
