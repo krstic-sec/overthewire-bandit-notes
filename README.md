@@ -1,7 +1,8 @@
-# 🐧 OverTheWire: Bandit — Beginner Lab Notes (Levels 0–21)
+# 🐧 OverTheWire: Bandit — Beginner Lab Notes (Levels 0–33 — Completed)
+
 
 **Date:** November 9, 2026  
-**Last Updated:** December 1, 2026  
+**Last Updated:** December 3, 2026  
 **Author:** Luka Krstić (`krstic-sec`)  
 **Environment:** Ubuntu Linux (ThinkPad T560)
 
@@ -289,7 +290,110 @@ While working through the levels, I kept a physical notebook beside my keyboard 
       echo "$PW $i"
   done | nc localhost 30002 | grep -v "Wrong!" | grep -v "I am the pincode checker"
   ```
+---
 
+### Level 25 ➔ Level 26: Escaping a Restricted `more` Shell via `vim`
+- **Goal:** Authenticate as `bandit26` using `bandit26.sshkey` and break out of the restricted `more` login shell into `/bin/bash`.
+- **My Note:** Because `localhost` SSH connections on the server are blocked, I copied the private key to my local machine via `scp` and locked permissions with `chmod 600`. The `bandit26` user runs `more` to print an ASCII banner and immediately disconnects. By zooming in the terminal font so the banner could not fit on screen, `more` paused at `--More--`, allowing me to press `v` to open `vim` and spawn a full Bash shell.
+- **Commands:**
+  ```bash
+  scp -P 2220 bandit25@bandit.labs.overthewire.org:bandit26.sshkey ~/bandit26.key
+  chmod 600 ~/bandit26.key
+  ssh -i ~/bandit26.key bandit26@bandit.labs.overthewire.org -p 2220
+  # At --More--, press 'v' to enter vim, then run:
+  :set shell=/bin/bash
+  :shell
+  cat /etc/bandit_pass/bandit26
+  ```
+
+---
+
+### Level 26 ➔ Level 27: Executing Commands via SetUID Binary (`bandit27-do`)
+- **Goal:** Use the SetUID executable in the `bandit26` home directory to read the `bandit27` password.
+- **My Note:** Once inside a proper Bash shell as `bandit26`, I passed `cat /etc/bandit_pass/bandit27` as an argument to `./bandit27-do`, which executes with `bandit27` privileges.
+- **Command:**
+  ```bash
+  ./bandit27-do cat /etc/bandit_pass/bandit27
+  ```
+
+---
+
+### Level 27 ➔ Level 28: Cloning a Git Repository over Custom SSH Port
+- **Goal:** Clone the `bandit27-git` repository to your local machine and read the next password.
+- **My Note:** Since server-side `localhost` SSH connections are disabled, I cloned the repository directly from my local Ubuntu machine using the full `ssh://` URL with port `2220`.
+- **Commands:**
+  ```bash
+  git clone ssh://bandit27-git@bandit.labs.overthewire.org:2220/home/bandit27-git/repo ~/bandit28-repo
+  cat ~/bandit28-repo/README
+  ```
+
+---
+
+### Level 28 ➔ Level 29: Inspecting Commit History with `git log`
+- **Goal:** Recover a password that was deleted and replaced with asterisks in the latest commit.
+- **My Note:** Opening `README` showed redacted text. Running `git log -p` displayed the full commit diff history, revealing the removed password line marked with `-`.
+- **Command:**
+  ```bash
+  git log -p
+  ```
+
+---
+
+### Level 29 ➔ Level 30: Switching Remote Git Branches
+- **Goal:** Locate the password hidden on a non-default Git branch.
+- **My Note:** The `master` branch stated no passwords were stored in production. Listing all branches with `git branch -a` revealed a remote `dev` branch containing the password.
+- **Commands:**
+  ```bash
+  git branch -a
+  git checkout dev
+  cat README
+  ```
+
+---
+
+### Level 30 ➔ Level 31: Extracting Data from Git Tags
+- **Goal:** Find the password stored inside a Git tag.
+- **My Note:** Both the repository files and branches were empty. Listing tags with `git tag` revealed a tag named `secret`, whose contents were printed with `git show`.
+- **Commands:**
+  ```bash
+  git tag
+  git show secret
+  ```
+
+---
+
+### Level 31 ➔ Level 32: Bypassing `.gitignore` and Pushing to Remote
+- **Goal:** Create `key.txt` containing `May I come in?`, commit it, and push it to `origin master` to receive the next password.
+- **My Note:** The repository included a `.gitignore` rule blocking `*.txt` files. Used `git add -f` to force-stage `key.txt`, committed it, and pushed to `master`, which triggered a remote hook returning the `bandit32` password.
+- **Commands:**
+  ```bash
+  echo "May I come in?" > key.txt
+  git add -f key.txt
+  git commit -m "add key.txt"
+  git push origin master
+  ```
+
+---
+
+### Level 32 ➔ Level 33: Escaping an Uppercase Restricted Shell via `$0`
+- **Goal:** Break out of a custom shell that converts all alphabetic input to uppercase.
+- **My Note:** Every standard command typed was converted to uppercase and failed (`not found`). Because special shell parameters like `$0` contain no letters, they remain unaffected and invoke `/bin/sh`.
+- **Commands:**
+  ```bash
+  $0
+  cat /etc/bandit_pass/bandit33
+  ```
+---
+
+### Level 33 ➔ Level 34: Final Clear & Wargame Completion
+- **Goal:** Authenticate as `bandit33` using the final password recovered from the restricted uppercase shell and verify game completion.
+- **My Note:** Connected via SSH to `bandit33` and read `README.txt` in the home directory, which confirmed the completion of the last available level (`Congratulations on solving the last level of this game!`). There is no `bandit34` level yet, marking the end of the Bandit wargame.
+- **Commands:**
+  ```bash
+  ssh bandit33@bandit.labs.overthewire.org -p 2220
+  ls -la
+  cat README.txt
+  ```
 ---
 
 ## 💡 What I Learned So Far
@@ -308,3 +412,6 @@ While working through the levels, I kept a physical notebook beside my keyboard 
 12. **Privilege Execution & Background Jobs (`SetUID`, `&`):** Understood how SetUID binaries (`-rwsr-x---`) execute with owner privileges and how to pair background `nc -l` listeners (`&`) with local client binaries.
 13. **Cron Jobs & Privilege Abuse (`/etc/cron.d/`):** Learned how scheduled tasks run automatically in the background and how misconfigured permissions on scripts or spool directories allow privilege escalation.
 14. **Bash Loops & Single-Session Brute-Forcing:** Learned how to combine `for` loops with `netcat` (`nc`) over a single pipe to test thousands of combinations quickly without connection overhead.
+15. **Restricted Shell Escapes (`more`, `vim`, `$0`):** Learned how terminal pagers pause on small viewports, how editors like `vim` can spawn subshells (`:shell`), and how positional shell parameters (`$0`) bypass character-case restrictions.
+16. **Git Forensics & Source Control Hygiene (`git log -p`, `branch`, `tag`, `.gitignore`):** Learned that sensitive data committed to Git persists in commit history, secondary branches, and tags even after deletion, and how `-f` overrides `.gitignore` rules.
+17. **End-to-End Linux CLI Milestone:** Completed all 34 levels (0–33) of OverTheWire: Bandit, building a solid command-line foundation for SOC analysis and cybersecurity labs.
