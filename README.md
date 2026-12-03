@@ -10,7 +10,7 @@
 
 ## 📝 About These Notes
 
-Today was my first time sitting down and seriously using the Linux terminal. I decided to start learning Linux CLI fundamentals through the **OverTheWire: Bandit** wargame. 
+When I started these notes on November 9, it was my first time seriously using the Linux terminal. I decided to start learning Linux CLI fundamentals through the **OverTheWire: Bandit** wargame. 
 
 While working through the levels, I kept a physical notebook beside my keyboard to write down commands, error messages, and tricks I learned along the way. I created this repository to transfer my handwritten notes into digital documentation and keep track of my journey into cybersecurity.
 
@@ -123,6 +123,7 @@ While working through the levels, I kept a physical notebook beside my keyboard 
   ```
 
 ---
+
 ### Level 10 ➔ Level 11: Base64 Decoding
 - **Goal:** Decode data stored in Base64 format.
 - **My Note:** Simple and straightforward. Base64 is an encoding format, and the `-d` flag decodes the data back into plain text.
@@ -168,6 +169,7 @@ While working through the levels, I kept a physical notebook beside my keyboard 
   ssh -i ~/bandit14.key bandit14@bandit.labs.overthewire.org -p 2220
   cat /etc/bandit_pass/bandit14
   ```
+
 ---
 
 ### Level 14 ➔ Level 15: Submitting Data to a Local Network Port
@@ -177,6 +179,7 @@ While working through the levels, I kept a physical notebook beside my keyboard 
   ```bash
   cat /etc/bandit_pass/bandit14 | nc localhost 30000
   ```
+
 ---
 
 ### Level 15 ➔ Level 16: SSL/TLS Encrypted Sockets
@@ -297,6 +300,7 @@ While working through the levels, I kept a physical notebook beside my keyboard 
       echo "$PW $i"
   done | nc localhost 30002 | grep -v "Wrong!" | grep -v "I am the pincode checker"
   ```
+
 ---
 
 ### Level 25 ➔ Level 26: Escaping a Restricted `more` Shell via `vim`
@@ -390,6 +394,7 @@ While working through the levels, I kept a physical notebook beside my keyboard 
   $0
   cat /etc/bandit_pass/bandit33
   ```
+
 ---
 
 ### Level 33 ➔ Level 34: Final Clear & Wargame Completion
@@ -401,9 +406,10 @@ While working through the levels, I kept a physical notebook beside my keyboard 
   ls -la
   cat README.txt
   ```
+
 ---
 
-## 💡 What I Learned So Far
+## 💡 What I Learned - Key Takeaways
 
 1. In Linux, special characters like `-`, spaces, and `.` always have special meanings to the shell and require escaping.
 2. Piping (`|`) commands together (like `sort | uniq` or `strings | grep`) is where the real power of the CLI comes from.
